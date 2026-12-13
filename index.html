@@ -3,21 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#100d20">
-  <title>✦</title>
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="写下你想说的话，直接发送给我。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <title>留个信号 — 联系我</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #100d20;
-      --panel: rgba(31, 25, 50, .78);
-      --text: #f7efff;
-      --muted: #b7a9ce;
-      --line: rgba(229, 208, 255, .16);
-      --pink: #ff9fce;
-      --lilac: #b9a2ff;
-      --cyan: #92e8e2;
-      --glow: rgba(191, 157, 255, .28);
-      font: 16px/1.5 ui-rounded, "SF Pro Rounded", "Segoe UI", sans-serif;
+      --bg: #090909;
+      --surface: #111;
+      --surface-raised: #171717;
+      --text: #f5f5f2;
+      --muted: #898985;
+      --line: rgba(255, 255, 255, .13);
+      --line-strong: rgba(255, 255, 255, .28);
+      --ease-out: cubic-bezier(.2, .75, .25, 1);
+      font: 16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     * { box-sizing: border-box; }
@@ -26,223 +31,188 @@
       min-width: 320px;
       min-height: 100svh;
       margin: 0;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
+      overflow-x: hidden;
       color: var(--text);
       background:
-        radial-gradient(ellipse at 50% 30%, rgba(116, 88, 161, .22), transparent 42%),
-        radial-gradient(ellipse at 14% 82%, rgba(255, 159, 206, .1), transparent 30%),
+        radial-gradient(ellipse at var(--pointer-x, 76%) var(--pointer-y, 24%), rgba(255, 255, 255, .075), transparent 34rem),
         var(--bg);
     }
 
-    body::before, body::after {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      content: "";
-    }
-
     body::before {
-      opacity: .24;
-      background-image: radial-gradient(rgba(255, 255, 255, .68) .7px, transparent .8px);
-      background-size: 41px 41px;
-      mask-image: linear-gradient(transparent, #000 30%, #000 75%, transparent);
-    }
-
-    body::after {
-      background: radial-gradient(ellipse at center, transparent 25%, rgba(6, 4, 14, .44));
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+      background-size: 72px 72px;
+      content: "";
+      mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
+      pointer-events: none;
     }
 
     button, input, textarea { font: inherit; }
     button { color: inherit; -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
-    :focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 4px;
+    .page {
+      width: min(1120px, calc(100% - 64px));
+      min-height: 100svh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
     }
 
-    .sky {
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
+    .topbar, .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .topbar {
+      min-height: 88px;
+      border-bottom: 1px solid var(--line);
+      animation: fade-up .75s var(--ease-out) both;
+    }
+
+    .wordmark { display: flex; align-items: center; gap: 12px; color: var(--text); letter-spacing: .09em; }
+    .wordmark-mark { width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 50%; box-shadow: 0 0 15px rgba(255,255,255,.55); }
+    .availability { display: flex; align-items: center; gap: 9px; }
+    .availability::before { width: 5px; height: 5px; border-radius: 50%; background: #e8e8e5; content: ""; animation: pulse 2.4s ease-in-out infinite; }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(390px, .82fr);
+      align-items: center;
+      gap: clamp(56px, 9vw, 128px);
+      padding: 82px 0 94px;
+    }
+
+    .intro { position: relative; animation: fade-up .9s .08s var(--ease-out) both; }
+    .eyebrow, .field-label, .mode-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow { display: flex; align-items: center; gap: 12px; }
+    .eyebrow::before { width: 26px; height: 1px; background: var(--line-strong); content: ""; }
+
+    h1 {
+      max-width: 630px;
+      margin: 26px 0 20px;
+      font-size: clamp(56px, 8.2vw, 108px);
+      font-weight: 500;
+      letter-spacing: -.085em;
+      line-height: .98;
+    }
+
+    h1 span { display: block; color: #777; }
+    .intro-copy { max-width: 360px; margin: 0; color: #a4a4a0; font-size: 14px; line-height: 1.9; }
+
+    .orbit {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      top: -72px;
+      right: 7%;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 50%;
+      animation: rotate 24s linear infinite;
       pointer-events: none;
     }
 
-    .star {
-      position: absolute;
-      color: var(--pink);
-      opacity: .65;
-      animation: twinkle 3s ease-in-out infinite alternate;
-    }
+    .orbit::before, .orbit::after { position: absolute; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; content: ""; }
+    .orbit::before { inset: 15px -15px; transform: rotate(-35deg); }
+    .orbit::after { width: 5px; height: 5px; top: 14px; left: 19px; background: #eee; box-shadow: 0 0 14px #fff; }
+    .orbit-core { position: absolute; inset: 52px; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; }
 
-    .star:nth-child(1) { top: 16%; left: 17%; font-size: 14px; }
-    .star:nth-child(2) { top: 23%; right: 19%; color: var(--cyan); animation-delay: -1s; }
-    .star:nth-child(3) { bottom: 20%; left: 24%; font-size: 11px; animation-delay: -2s; }
-    .star:nth-child(4) { right: 15%; bottom: 25%; color: var(--lilac); animation-delay: -.6s; }
-    .star:nth-child(5) { top: 65%; left: 12%; color: var(--cyan); animation-delay: -1.5s; }
-
-    .shell {
+    .form-panel {
       position: relative;
-      z-index: 1;
-      width: min(100% - 36px, 560px);
-      padding: 48px;
+      padding: clamp(24px, 3.5vw, 42px);
       border: 1px solid var(--line);
-      border-radius: 32px;
-      background: linear-gradient(145deg, rgba(47, 37, 70, .8), var(--panel));
-      box-shadow: 0 32px 100px rgba(0, 0, 0, .4), 0 0 80px var(--glow);
-      backdrop-filter: blur(22px);
-      animation: float-in .8s cubic-bezier(.2, .8, .2, 1) both;
+      background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012) 55%);
+      box-shadow: 0 30px 100px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.04);
+      animation: fade-up .9s .18s var(--ease-out) both;
     }
 
-    .sigil {
-      position: relative;
-      width: 92px;
-      height: 92px;
-      margin: 0 auto 34px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(255, 255, 255, .2);
-      border-radius: 30px;
-      background: linear-gradient(145deg, rgba(255, 159, 206, .19), rgba(185, 162, 255, .16));
-      box-shadow: inset 0 0 24px rgba(255, 255, 255, .05), 0 0 55px var(--glow);
-      color: var(--pink);
-      font-size: 43px;
-      animation: bob 4s ease-in-out infinite;
-    }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+    .panel-heading h2 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.03em; }
+    .panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .index { color: #666; font-size: 10px; letter-spacing: .16em; }
 
-    .sigil::before, .sigil::after {
-      position: absolute;
-      border: 1px solid rgba(205, 183, 255, .25);
-      border-radius: 50%;
-      content: "";
-    }
-
-    .sigil::before { inset: -12px; animation: orbit 12s linear infinite; }
-    .sigil::after {
-      width: 9px;
-      height: 9px;
-      top: -13px;
-      right: 10px;
-      border: 0;
-      background: var(--cyan);
-      box-shadow: 0 0 16px var(--cyan);
-    }
-
-    form { display: grid; gap: 14px; }
-
-    .message-wrap, .email-wrap {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 17px 18px;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: rgba(12, 9, 23, .42);
-      transition: border-color .2s, background .2s, box-shadow .2s, transform .2s;
-    }
-
-    .message-wrap:focus-within, .email-wrap:focus-within {
-      transform: translateY(-2px);
-      border-color: rgba(185, 162, 255, .72);
-      background: rgba(18, 13, 33, .72);
-      box-shadow: 0 0 0 4px rgba(185, 162, 255, .08), 0 8px 26px rgba(0, 0, 0, .14);
-    }
-
-    .field-icon {
-      flex: 0 0 auto;
-      margin-top: 1px;
-      color: var(--lilac);
-      font-size: 20px;
-      line-height: 1.4;
-    }
+    form { display: grid; gap: 24px; }
+    .field { display: grid; gap: 10px; }
+    .field-label { display: flex; justify-content: space-between; gap: 12px; }
+    .counter { color: #62625f; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 
     textarea, input {
       width: 100%;
       min-width: 0;
-      padding: 0;
-      border: 0;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 0;
       outline: 0;
-      background: transparent;
       color: var(--text);
+      background: rgba(0,0,0,.3);
+      transition: border-color .25s, background .25s, box-shadow .25s;
     }
 
-    textarea {
-      min-height: 142px;
-      max-height: 38svh;
-      resize: vertical;
+    textarea { min-height: 156px; max-height: 38svh; resize: vertical; }
+    textarea::placeholder, input::placeholder { color: #555552; }
+    textarea:focus, input:focus { border-color: rgba(255,255,255,.52); background: rgba(0,0,0,.52); box-shadow: 0 0 0 3px rgba(255,255,255,.035); }
+    .email-field[hidden] { display: none; }
+
+    .mode-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .mode-label { white-space: nowrap; }
+    .mode-switch { display: flex; padding: 3px; border: 1px solid var(--line); background: #0b0b0b; }
+
+    .mode-button {
+      min-height: 34px;
+      padding: 0 14px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: color .2s, background .2s, transform .2s;
     }
 
-    textarea::placeholder, input::placeholder { color: rgba(183, 169, 206, .45); }
-    .email-wrap[hidden] { display: none; }
+    .mode-button[aria-pressed="true"] { color: #101010; background: #eee; }
+    .mode-button:hover { color: var(--text); }
+    .mode-button[aria-pressed="true"]:hover { color: #101010; }
 
-    .controls {
+    .send {
+      width: 100%;
+      min-height: 54px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding-top: 4px;
-    }
-
-    .modes { display: flex; gap: 9px; }
-
-    .icon-button, .send {
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--line);
+      gap: 16px;
+      padding: 0 18px;
+      border: 1px solid #f1f1ee;
+      background: #f1f1ee;
+      color: #0d0d0d;
+      font-size: 13px;
       cursor: pointer;
-      transition: transform .18s, border-color .18s, background .18s, box-shadow .18s;
+      transition: color .24s, background .24s, border-color .24s, transform .24s var(--ease-out);
     }
 
-    .icon-button {
-      width: 48px;
-      height: 48px;
-      border-radius: 17px;
-      background: rgba(255, 255, 255, .035);
-      color: var(--muted);
-      font-size: 21px;
-    }
-
-    .icon-button[aria-pressed="true"] {
-      border-color: rgba(255, 159, 206, .55);
-      background: rgba(255, 159, 206, .1);
-      color: var(--pink);
-      box-shadow: 0 0 22px rgba(255, 159, 206, .11);
-    }
-
-    .icon-button[data-mode="public"][aria-pressed="true"] {
-      border-color: rgba(146, 232, 226, .55);
-      background: rgba(146, 232, 226, .1);
-      color: var(--cyan);
-      box-shadow: 0 0 22px rgba(146, 232, 226, .11);
-    }
-
-    .icon-button:hover, .send:hover { transform: translateY(-2px) scale(1.03); }
-
-    .send {
-      width: 54px;
-      height: 54px;
-      border: 0;
-      border-radius: 19px;
-      background: linear-gradient(135deg, var(--pink), var(--lilac) 58%, var(--cyan));
-      color: #20162d;
-      font-size: 25px;
-      box-shadow: 0 8px 28px rgba(185, 162, 255, .24);
-    }
-
-    .send:active { transform: scale(.94); }
+    .send:hover { transform: translateY(-2px); border-color: #fff; background: #fff; }
+    .send:active { transform: translateY(0) scale(.99); }
     .send:disabled { cursor: wait; opacity: .65; }
+    .send-arrow { font-size: 19px; transition: transform .24s var(--ease-out); }
+    .send:hover .send-arrow { transform: translate(3px, -3px); }
+    .status { min-height: 20px; margin: -10px 0 0; color: #deded9; font-size: 12px; }
+    .status.error { color: #b7b7b2; }
 
-    .status {
-      min-height: 24px;
-      margin: 0;
-      color: var(--cyan);
-      text-align: center;
-      font-size: 20px;
-      letter-spacing: .3em;
-    }
-
-    .status.error { color: #ff9fbd; }
+    .footer { min-height: 68px; border-top: 1px solid var(--line); font-size: 9px; letter-spacing: .14em; }
+    .footer-note { color: #666; }
 
     .visually-hidden {
       position: absolute;
@@ -256,18 +226,31 @@
       border: 0;
     }
 
-    @keyframes twinkle { to { opacity: .18; transform: scale(.72) rotate(45deg); } }
-    @keyframes bob { 50% { transform: translateY(-7px) rotate(3deg); } }
-    @keyframes orbit { to { transform: rotate(360deg); } }
-    @keyframes float-in {
-      from { opacity: 0; transform: translateY(20px) scale(.97); }
-      to { opacity: 1; transform: none; }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    @keyframes pulse { 50% { opacity: .35; box-shadow: 0 0 10px #fff; } }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 40px, 540px); }
+      .topbar { min-height: 72px; }
+      main { grid-template-columns: 1fr; gap: 45px; padding: 72px 0 64px; }
+      .intro { overflow: clip; }
+      h1 { font-size: clamp(64px, 15vw, 94px); }
+      .orbit { width: 118px; height: 118px; top: -42px; right: 3%; }
+      .orbit-core { inset: 42px; }
+      .form-panel { padding: clamp(22px, 6vw, 34px); }
     }
 
-    @media (max-width: 520px) {
-      .shell { padding: 34px 22px 26px; border-radius: 27px; }
-      .sigil { width: 78px; height: 78px; margin-bottom: 27px; border-radius: 26px; }
-      textarea { min-height: 126px; }
+    @media (max-width: 420px) {
+      .page { width: calc(100% - 32px); }
+      .topbar { min-height: 64px; }
+      .topbar, .footer { font-size: 9px; }
+      main { gap: 36px; padding: 60px 0 50px; }
+      .intro-copy { max-width: 290px; font-size: 13px; }
+      .panel-heading { margin-bottom: 24px; }
+      textarea { min-height: 136px; }
+      .mode-label { font-size: 9px; letter-spacing: .13em; }
+      .mode-button { padding: 0 11px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -281,47 +264,72 @@
   </style>
 </head>
 <body>
-  <div class="sky" aria-hidden="true">
-    <span class="star">✦</span>
-    <span class="star">✧</span>
-    <span class="star">✦</span>
-    <span class="star">✧</span>
-    <span class="star">✦</span>
-  </div>
+  <div class="page">
+    <header class="topbar">
+      <div class="wordmark"><span class="wordmark-mark" aria-hidden="true"></span><span>BRIL20 / INBOX</span></div>
+      <div class="availability">OPEN TO A MESSAGE</div>
+    </header>
 
-  <main class="shell">
-    <div class="sigil" aria-hidden="true">✉</div>
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="orbit" aria-hidden="true"><span class="orbit-core"></span></div>
+        <p class="eyebrow">A quiet place to say hello</p>
+        <h1 id="page-title">留个<span>信号。</span></h1>
+        <p class="intro-copy">有想法、问题，或只是想打个招呼？<br>写下来，我会认真读完。</p>
+      </section>
 
-    <form id="contact-form" action="https://formspree.io/f/mwpekbyl" method="POST">
-      <label class="message-wrap">
-        <span class="field-icon" aria-hidden="true">✧</span>
-        <span class="visually-hidden">邮件内容</span>
-        <textarea name="message" maxlength="5000" placeholder="✦   ⋯   ✦" required></textarea>
-      </label>
-
-      <label class="email-wrap" id="email-wrap" hidden>
-        <span class="field-icon" aria-hidden="true">⊙</span>
-        <span class="visually-hidden">邮箱地址</span>
-        <input id="email" name="email" type="email" autocomplete="email" placeholder="＠  ⋯">
-      </label>
-
-      <div class="controls">
-        <div class="modes" role="group" aria-label="身份模式">
-          <button class="icon-button" data-mode="anonymous" type="button" aria-label="匿名" aria-pressed="true">◌</button>
-          <button class="icon-button" data-mode="public" type="button" aria-label="公开" aria-pressed="false">◎</button>
+      <section class="form-panel" aria-labelledby="form-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="form-title">写一封短笺</h2>
+            <p>不必斟酌太久，从此刻开始。</p>
+          </div>
+          <span class="index" aria-hidden="true">NO. 001</span>
         </div>
-        <button class="send" type="submit" aria-label="发送">↗</button>
-      </div>
-      <p class="status" id="status" role="status" aria-live="polite"></p>
-    </form>
-  </main>
+
+        <form id="contact-form" action="https://formspree.io/f/mwpekbyl" method="POST">
+          <label class="field">
+            <span class="field-label"><span>你的消息</span><span class="counter" id="counter">0 / 5000</span></span>
+            <textarea id="message" name="message" maxlength="5000" placeholder="在这里写下你想说的话…" required></textarea>
+          </label>
+
+          <label class="field email-field" id="email-field" hidden>
+            <span class="field-label">回复邮箱</span>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+          </label>
+
+          <div class="mode-row">
+            <span class="mode-label">以何种方式发送</span>
+            <div class="mode-switch" role="group" aria-label="身份模式">
+              <button class="mode-button" data-mode="anonymous" type="button" aria-pressed="true">匿名</button>
+              <button class="mode-button" data-mode="public" type="button" aria-pressed="false">留下邮箱</button>
+            </div>
+          </div>
+
+          <button class="send" type="submit">
+            <span id="submit-label">发送消息</span>
+            <span class="send-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>一封信，也是一种连接。</span>
+      <span class="footer-note">MADE OF WORDS &amp; SILENCE</span>
+    </footer>
+  </div>
 
   <script>
     const form = document.getElementById("contact-form");
+    const message = document.getElementById("message");
     const email = document.getElementById("email");
-    const emailWrap = document.getElementById("email-wrap");
+    const emailField = document.getElementById("email-field");
     const status = document.getElementById("status");
     const submit = form.querySelector(".send");
+    const submitLabel = document.getElementById("submit-label");
+    const counter = document.getElementById("counter");
     const modeButtons = [...document.querySelectorAll("[data-mode]")];
     const anonymousAddress = "liubeichen2024@outlook.com";
     let mode = "anonymous";
@@ -329,7 +337,7 @@
     function setMode(nextMode) {
       mode = nextMode;
       const isPublic = mode === "public";
-      emailWrap.hidden = !isPublic;
+      emailField.hidden = !isPublic;
       email.type = isPublic ? "email" : "hidden";
       email.required = isPublic;
       email.value = isPublic ? "" : anonymousAddress;
@@ -344,10 +352,15 @@
       button.addEventListener("click", () => setMode(button.dataset.mode));
     });
 
+    message.addEventListener("input", () => {
+      counter.textContent = `${message.value.length} / 5000`;
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       submit.disabled = true;
-      status.textContent = "⋯";
+      submitLabel.textContent = "正在发送…";
+      status.textContent = "";
       status.classList.remove("error");
 
       try {
@@ -357,18 +370,25 @@
           headers: { Accept: "application/json" }
         });
 
-        if (!response.ok) throw new Error("send failed");
+        if (!response.ok) throw new Error("Message could not be sent");
 
         form.reset();
+        counter.textContent = "0 / 5000";
         setMode("anonymous");
-        status.textContent = "✦  ✓  ✦";
+        status.textContent = "已送达。谢谢你的来信。";
       } catch {
-        status.textContent = "✦  !  ✦";
+        status.textContent = "发送未成功，请稍后再试。";
         status.classList.add("error");
       } finally {
         submit.disabled = false;
+        submitLabel.textContent = "发送消息";
       }
     });
+
+    window.addEventListener("pointermove", (event) => {
+      document.body.style.setProperty("--pointer-x", `${event.clientX}px`);
+      document.body.style.setProperty("--pointer-y", `${event.clientY}px`);
+    }, { passive: true });
 
     setMode("anonymous");
   </script>
