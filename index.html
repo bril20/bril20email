@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
-  <meta name="description" content="写下你想说的话，直接发送给我。">
+  <meta name="description" content="✉ ✦">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
-  <title>留个信号 — 联系我</title>
+  <title>✉ ✦</title>
   <style>
     :root {
       color-scheme: dark;
@@ -113,8 +113,6 @@
     }
 
     h1 span { display: block; color: #777; }
-    .intro-copy { max-width: 360px; margin: 0; color: #a4a4a0; font-size: 14px; line-height: 1.9; }
-
     .orbit {
       position: absolute;
       width: 150px;
@@ -246,7 +244,6 @@
       .topbar { min-height: 64px; }
       .topbar, .footer { font-size: 9px; }
       main { gap: 36px; padding: 60px 0 50px; }
-      .intro-copy { max-width: 290px; font-size: 13px; }
       .panel-heading { margin-bottom: 24px; }
       textarea { min-height: 136px; }
       .mode-label { font-size: 9px; letter-spacing: .13em; }
@@ -266,48 +263,47 @@
 <body>
   <div class="page">
     <header class="topbar">
-      <div class="wordmark"><span class="wordmark-mark" aria-hidden="true"></span><span>BRIL20 / INBOX</span></div>
-      <div class="availability">OPEN TO A MESSAGE</div>
+      <div class="wordmark"><span class="wordmark-mark" aria-hidden="true"></span><span>✉</span></div>
+      <div class="availability">◉</div>
     </header>
 
     <main>
       <section class="intro" aria-labelledby="page-title">
         <div class="orbit" aria-hidden="true"><span class="orbit-core"></span></div>
-        <p class="eyebrow">A quiet place to say hello</p>
-        <h1 id="page-title">留个<span>信号。</span></h1>
-        <p class="intro-copy">有想法、问题，或只是想打个招呼？<br>写下来，我会认真读完。</p>
+        <p class="eyebrow">✧ · ⟡ · ✧</p>
+        <h1 id="page-title">✉<span>✦</span></h1>
       </section>
 
       <section class="form-panel" aria-labelledby="form-title">
         <div class="panel-heading">
           <div>
-            <h2 id="form-title">写一封短笺</h2>
-            <p>不必斟酌太久，从此刻开始。</p>
+            <h2 id="form-title">✎</h2>
+            <p>⋯</p>
           </div>
-          <span class="index" aria-hidden="true">NO. 001</span>
+          <span class="index" aria-hidden="true">⟡</span>
         </div>
 
         <form id="contact-form" action="https://formspree.io/f/mwpekbyl" method="POST">
           <label class="field">
-            <span class="field-label"><span>你的消息</span><span class="counter" id="counter">0 / 5000</span></span>
-            <textarea id="message" name="message" maxlength="5000" placeholder="在这里写下你想说的话…" required></textarea>
+            <span class="field-label">✧</span>
+            <textarea id="message" name="message" maxlength="5000" placeholder="✧  ⋯  ✧" required></textarea>
           </label>
 
           <label class="field email-field" id="email-field" hidden>
-            <span class="field-label">回复邮箱</span>
-            <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+            <span class="field-label">＠</span>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="＠  ⋯">
           </label>
 
           <div class="mode-row">
-            <span class="mode-label">以何种方式发送</span>
-            <div class="mode-switch" role="group" aria-label="身份模式">
-              <button class="mode-button" data-mode="anonymous" type="button" aria-pressed="true">匿名</button>
-              <button class="mode-button" data-mode="public" type="button" aria-pressed="false">留下邮箱</button>
+            <span class="mode-label">◉</span>
+            <div class="mode-switch" role="group" aria-label="◉">
+              <button class="mode-button" data-mode="anonymous" type="button" aria-label="◌" aria-pressed="true">◌</button>
+              <button class="mode-button" data-mode="public" type="button" aria-label="◎" aria-pressed="false">◎</button>
             </div>
           </div>
 
           <button class="send" type="submit">
-            <span id="submit-label">发送消息</span>
+            <span id="submit-label">✉</span>
             <span class="send-arrow" aria-hidden="true">↗</span>
           </button>
           <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -316,8 +312,8 @@
     </main>
 
     <footer class="footer">
-      <span>一封信，也是一种连接。</span>
-      <span class="footer-note">MADE OF WORDS &amp; SILENCE</span>
+      <span>✧</span>
+      <span class="footer-note">✦</span>
     </footer>
   </div>
 
@@ -329,7 +325,6 @@
     const status = document.getElementById("status");
     const submit = form.querySelector(".send");
     const submitLabel = document.getElementById("submit-label");
-    const counter = document.getElementById("counter");
     const modeButtons = [...document.querySelectorAll("[data-mode]")];
     const anonymousAddress = "liubeichen2024@outlook.com";
     let mode = "anonymous";
@@ -352,14 +347,10 @@
       button.addEventListener("click", () => setMode(button.dataset.mode));
     });
 
-    message.addEventListener("input", () => {
-      counter.textContent = `${message.value.length} / 5000`;
-    });
-
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       submit.disabled = true;
-      submitLabel.textContent = "正在发送…";
+      submitLabel.textContent = "⋯";
       status.textContent = "";
       status.classList.remove("error");
 
@@ -373,15 +364,14 @@
         if (!response.ok) throw new Error("Message could not be sent");
 
         form.reset();
-        counter.textContent = "0 / 5000";
         setMode("anonymous");
-        status.textContent = "已送达。谢谢你的来信。";
+        status.textContent = "✦  ✓  ✦";
       } catch {
-        status.textContent = "发送未成功，请稍后再试。";
+        status.textContent = "✦  !  ✦";
         status.classList.add("error");
       } finally {
         submit.disabled = false;
-        submitLabel.textContent = "发送消息";
+        submitLabel.textContent = "✉";
       }
     });
 
