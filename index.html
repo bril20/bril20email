@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090909">
+  <meta name="theme-color" content="#f5f6f8">
   <meta name="description" content="✉ ✦">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
   <title>✉ ✦</title>
@@ -258,29 +258,249 @@
         transition-duration: .01ms !important;
       }
     }
+
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --surface: rgba(255, 255, 255, .64);
+      --surface-raised: rgba(255, 255, 255, .88);
+      --text: #17191d;
+      --muted: #8b9098;
+      --line: rgba(35, 44, 58, .1);
+      --line-strong: rgba(35, 44, 58, .2);
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at var(--pointer-x, 50%) var(--pointer-y, 42%), rgba(255, 255, 255, .98), transparent 34rem),
+        radial-gradient(ellipse at 50% 110%, rgba(196, 209, 229, .38), transparent 42rem),
+        var(--bg);
+    }
+
+    body::before {
+      background-image: linear-gradient(rgba(80, 94, 115, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(80, 94, 115, .035) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse at center, #000, transparent 78%);
+    }
+
+    :focus-visible { outline-color: #68778c; }
+    .page { width: min(100% - 40px, 560px); }
+    .topbar, .footer { display: none; }
+
+    main {
+      min-height: 100svh;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      justify-items: center;
+      gap: 30px;
+      padding: 48px 0;
+    }
+
+    .intro {
+      width: 100%;
+      text-align: center;
+      animation: fade-up .9s var(--ease-out) both;
+    }
+
+    .eyebrow {
+      justify-content: center;
+      color: #a1a7b0;
+      letter-spacing: .34em;
+    }
+
+    .eyebrow::before { display: none; }
+
+    h1 {
+      margin: 18px 0 24px;
+      color: #222630;
+      font-size: clamp(72px, 13vw, 112px);
+      letter-spacing: -.08em;
+      line-height: 1;
+      text-shadow: 0 12px 40px rgba(66, 78, 99, .1);
+    }
+
+    .mail-mark {
+      width: clamp(82px, 11vw, 102px);
+      height: auto;
+      overflow: visible;
+      fill: none;
+      stroke: #414b5b;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2.5;
+      vertical-align: middle;
+      filter: drop-shadow(0 10px 14px rgba(66, 78, 99, .12));
+    }
+
+    h1 span {
+      display: inline;
+      margin-left: .12em;
+      color: #aeb8c8;
+      font-size: .38em;
+      vertical-align: top;
+    }
+
+    .orbit {
+      width: 210px;
+      height: 210px;
+      top: 50%;
+      right: 50%;
+      border-color: rgba(121, 139, 165, .16);
+      transform: translate(50%, -60%);
+      animation: rotate 32s linear infinite;
+    }
+
+    .orbit::before { border-color: rgba(121, 139, 165, .16); }
+    .orbit::after { background: #8999b0; box-shadow: 0 0 14px rgba(137, 153, 176, .6); }
+    .orbit-core { border-color: rgba(121, 139, 165, .2); }
+
+    .launch {
+      position: relative;
+      z-index: 1;
+      width: 82px;
+      height: 82px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+      border: 1px solid rgba(255, 255, 255, .95);
+      border-radius: 50%;
+      color: #303744;
+      background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(235,240,247,.58));
+      box-shadow: 0 18px 50px rgba(92, 107, 130, .16), inset 0 1px 1px #fff;
+      backdrop-filter: blur(24px) saturate(1.5);
+      -webkit-backdrop-filter: blur(24px) saturate(1.5);
+      font-size: 26px;
+      cursor: pointer;
+      transition: transform .45s var(--ease-out), box-shadow .45s, background .45s;
+      animation: float-in .8s .12s var(--ease-out) both;
+    }
+
+    .launch:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 24px 60px rgba(92, 107, 130, .22), inset 0 1px 1px #fff;
+    }
+
+    .launch:active { transform: scale(.96); }
+
+    .form-panel {
+      width: min(100%, 440px);
+      padding: clamp(24px, 6vw, 38px);
+      border: 1px solid rgba(255, 255, 255, .88);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,.78), rgba(255,255,255,.48));
+      box-shadow: 0 32px 100px rgba(82, 98, 124, .16), inset 0 1px 1px rgba(255,255,255,.98);
+      backdrop-filter: blur(34px) saturate(1.55);
+      -webkit-backdrop-filter: blur(34px) saturate(1.55);
+      animation: glass-in .58s var(--ease-out) both;
+    }
+
+    .form-panel[hidden] { display: none; }
+    .panel-heading { align-items: center; margin-bottom: 25px; }
+    .panel-heading h2 { color: #414b5b; font-size: 21px; }
+    .panel-heading p { color: #9da5b1; }
+    .index, .counter { color: #a2a9b3; }
+    .close {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(54, 65, 82, .1);
+      border-radius: 50%;
+      color: #758092;
+      background: rgba(255,255,255,.54);
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+
+    .close:hover { transform: rotate(90deg); background: #fff; }
+    .field-label, .mode-label { color: #858e9b; }
+
+    textarea, input {
+      padding: 15px 16px;
+      border: 1px solid rgba(64, 77, 97, .1);
+      border-radius: 15px;
+      color: #242a34;
+      background: rgba(255, 255, 255, .55);
+    }
+
+    textarea { min-height: 148px; }
+    textarea::placeholder, input::placeholder { color: #b6bdc7; }
+    textarea:focus, input:focus {
+      border-color: rgba(99, 117, 145, .38);
+      background: rgba(255, 255, 255, .86);
+      box-shadow: 0 0 0 4px rgba(116, 135, 164, .08);
+    }
+
+    .mode-switch {
+      padding: 3px;
+      border: 1px solid rgba(64, 77, 97, .1);
+      border-radius: 99px;
+      background: rgba(255,255,255,.5);
+    }
+
+    .mode-button { border-radius: 99px; }
+    .mode-button[aria-pressed="true"] { color: #fff; background: #727f94; }
+    .mode-button:hover { color: #353d49; }
+    .mode-button[aria-pressed="true"]:hover { color: #fff; }
+
+    .send {
+      min-height: 56px;
+      padding: 0 20px;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 16px;
+      color: #fff;
+      background: linear-gradient(120deg, #77869d, #58677e);
+      box-shadow: 0 10px 24px rgba(79, 94, 117, .2), inset 0 1px rgba(255,255,255,.28);
+    }
+
+    .send:hover { border-color: #fff; background: linear-gradient(120deg, #8493aa, #64738a); }
+    .status { color: #66758a; }
+    .status.error { color: #a26666; }
+
+    @keyframes glass-in {
+      from { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(10px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes float-in {
+      from { opacity: 0; transform: translateY(12px) scale(.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 760px) {
+      main { grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 32px 0; }
+      .intro { overflow: visible; }
+      .orbit { width: 176px; height: 176px; top: 50%; right: 50%; }
+    }
+
+    @media (max-width: 420px) {
+      main { gap: 20px; padding: 24px 0; }
+      .orbit { width: 154px; height: 154px; }
+      .form-panel { border-radius: 24px; }
+    }
   </style>
 </head>
 <body>
   <div class="page">
-    <header class="topbar">
-      <div class="wordmark"><span class="wordmark-mark" aria-hidden="true"></span><span>✉</span></div>
-      <div class="availability">◉</div>
-    </header>
-
     <main>
       <section class="intro" aria-labelledby="page-title">
         <div class="orbit" aria-hidden="true"><span class="orbit-core"></span></div>
         <p class="eyebrow">✧ · ⟡ · ✧</p>
-        <h1 id="page-title">✉<span>✦</span></h1>
+        <h1 id="page-title">
+          <svg class="mail-mark" viewBox="0 0 64 48" aria-hidden="true">
+            <path d="M7 6.5h50a3.5 3.5 0 0 1 3.5 3.5v28a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 38V10A3.5 3.5 0 0 1 7 6.5Z M5 9l27 21L59 9" />
+          </svg><span>✦</span>
+        </h1>
+        <button class="launch" id="launch" type="button" aria-label="✉" aria-expanded="false" aria-controls="form-panel">✧</button>
       </section>
 
-      <section class="form-panel" aria-labelledby="form-title">
+      <section class="form-panel" id="form-panel" aria-labelledby="form-title" hidden>
         <div class="panel-heading">
           <div>
             <h2 id="form-title">✎</h2>
             <p>⋯</p>
           </div>
           <span class="index" aria-hidden="true">⟡</span>
+          <button class="close" id="close" type="button" aria-label="✕">✕</button>
         </div>
 
         <form id="contact-form" action="https://formspree.io/f/mwpekbyl" method="POST">
@@ -303,7 +523,7 @@
           </div>
 
           <button class="send" type="submit">
-            <span id="submit-label">✉</span>
+            <span id="submit-label">✦</span>
             <span class="send-arrow" aria-hidden="true">↗</span>
           </button>
           <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -311,10 +531,6 @@
       </section>
     </main>
 
-    <footer class="footer">
-      <span>✧</span>
-      <span class="footer-note">✦</span>
-    </footer>
   </div>
 
   <script>
@@ -325,6 +541,9 @@
     const status = document.getElementById("status");
     const submit = form.querySelector(".send");
     const submitLabel = document.getElementById("submit-label");
+    const launch = document.getElementById("launch");
+    const panel = document.getElementById("form-panel");
+    const close = document.getElementById("close");
     const modeButtons = [...document.querySelectorAll("[data-mode]")];
     const anonymousAddress = "liubeichen2024@outlook.com";
     let mode = "anonymous";
@@ -345,6 +564,20 @@
 
     modeButtons.forEach((button) => {
       button.addEventListener("click", () => setMode(button.dataset.mode));
+    });
+
+    launch.addEventListener("click", () => {
+      panel.hidden = false;
+      launch.hidden = true;
+      launch.setAttribute("aria-expanded", "true");
+      message.focus({ preventScroll: true });
+    });
+
+    close.addEventListener("click", () => {
+      panel.hidden = true;
+      launch.hidden = false;
+      launch.setAttribute("aria-expanded", "false");
+      launch.focus();
     });
 
     form.addEventListener("submit", async (event) => {
