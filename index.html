@@ -29,7 +29,7 @@
     place-items: center;
     overflow: hidden;
     color: var(--ink);
-    background: #f3f7fc;
+    background: #edf1f8;
     font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -45,12 +45,44 @@
     pointer-events: none;
   }
 
+  .comic-wash {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    mix-blend-mode: multiply;
+  }
+
+  .comic-wash::before {
+    position: absolute;
+    inset: -20%;
+    content: "";
+    opacity: .12;
+    background:
+      radial-gradient(circle, rgba(255, 255, 255, .8) 0 1px, transparent 1.4px) 0 0 / 5px 5px,
+      radial-gradient(circle, rgba(69, 57, 112, .7) 0 .7px, transparent 1.1px) 2px 2px / 7px 7px;
+    transform: rotate(-4deg);
+  }
+
+  .comic-wash::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background:
+      radial-gradient(32% 38% at 14% 22%, rgba(245, 78, 166, .16), transparent 74%),
+      radial-gradient(28% 42% at 84% 24%, rgba(61, 123, 232, .14), transparent 72%),
+      radial-gradient(36% 28% at 70% 86%, rgba(255, 168, 72, .14), transparent 72%);
+    filter: saturate(125%);
+  }
+
   .fracture-field {
     position: fixed;
     inset: 0;
     z-index: 1;
     pointer-events: none;
     overflow: hidden;
+    perspective: 900px;
   }
 
   .fracture {
@@ -69,6 +101,11 @@
       rgba(120, 190, 232, .14) 84%,
       transparent 100%);
     box-shadow: 0 0 14px rgba(255, 255, 255, .72);
+    filter: saturate(160%);
+    box-shadow:
+      -5px 3px 0 rgba(235, 82, 174, .08),
+      6px -3px 0 rgba(45, 126, 226, .08),
+      0 0 14px rgba(255, 255, 255, .72);
   }
 
   .f1 { transform: translate(-50%, -50%) rotate(-31deg) scaleX(.9); }
@@ -97,11 +134,11 @@
     overflow: hidden;
     pointer-events: none;
     background:
-      radial-gradient(92% 62% at 50% -10%, #ffffff 0%, rgba(255,255,255,0) 62%),
-      radial-gradient(66% 58% at 8% 92%, #e2efff 0%, rgba(226,239,255,0) 62%),
-      radial-gradient(62% 56% at 96% 78%, #efe9ff 0%, rgba(239,233,255,0) 62%),
-      radial-gradient(48% 44% at 78% 8%, #fff3ea 0%, rgba(255,243,234,0) 60%),
-      linear-gradient(178deg, #f9fcff 0%, #e9f2fc 54%, #eef4fa 100%);
+      radial-gradient(72% 54% at 20% 12%, rgba(255, 202, 221, .78) 0%, rgba(255, 202, 221, 0) 68%),
+      radial-gradient(64% 56% at 82% 18%, rgba(151, 183, 255, .76) 0%, rgba(151, 183, 255, 0) 70%),
+      radial-gradient(58% 52% at 12% 82%, rgba(118, 224, 215, .48) 0%, rgba(118, 224, 215, 0) 68%),
+      radial-gradient(62% 46% at 88% 82%, rgba(255, 197, 113, .52) 0%, rgba(255, 197, 113, 0) 70%),
+      linear-gradient(145deg, #f7edf7 0%, #dfeafd 42%, #eeeaf8 68%, #f6eadc 100%);
   }
 
   /* 折射光锥 */
@@ -133,7 +170,7 @@
     position: absolute;
     border-radius: 2px;
     background:
-      linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(233,244,255,.5) 30%, rgba(214,232,255,.26) 52%, rgba(255,255,255,.62) 74%, rgba(198,222,255,.42) 100%);
+      linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(233,216,255,.48) 24%, rgba(173,224,238,.34) 48%, rgba(255,231,202,.58) 72%, rgba(198,222,255,.42) 100%);
     box-shadow:
       inset 0 0 0 1px rgba(255,255,255,.98),
       inset 0 1px 2px rgba(255,255,255,.95),
@@ -715,6 +752,7 @@
 <body>
 
 <canvas id="xray-canvas" aria-hidden="true"></canvas>
+<div class="comic-wash" aria-hidden="true"></div>
 <div class="fracture-field" aria-hidden="true">
   <span class="fracture f1"></span>
   <span class="fracture f2"></span>
@@ -1037,23 +1075,28 @@
         ctx.restore();
       });
 
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 9; i++) {
         ctx.save();
-        ctx.translate(pointerX * (i - 3) * 5, pointerY * (i - 3) * 4);
+        ctx.translate(pointerX * (i - 4) * 7, pointerY * (i - 4) * 5);
         ctx.rotate((i - 3) * 0.31 + time * 0.000018);
         ctx.beginPath();
         ctx.ellipse(
           0,
           0,
-          radius * (0.42 + i * 0.105),
-          radius * (0.13 + i * 0.035),
+          radius * (0.38 + i * 0.105),
+          radius * (0.11 + i * 0.038),
           i * 0.18,
           i * 0.35,
           Math.PI * (1.28 + (i % 3) * 0.22)
         );
-        ctx.strokeStyle = i % 2
-          ? 'rgba(193, 166, 225, 0.19)'
-          : 'rgba(138, 198, 232, 0.21)';
+        ctx.strokeStyle = i % 3 === 0
+          ? 'rgba(238, 91, 168, 0.18)'
+          : i % 3 === 1
+            ? 'rgba(84, 150, 238, 0.19)'
+            : 'rgba(82, 197, 183, 0.16)';
+        ctx.lineWidth = i % 3 === 0 ? 1.2 : 0.75;
+        ctx.shadowColor = i % 3 === 0 ? 'rgba(238, 91, 168, .28)' : 'rgba(84, 150, 238, .22)';
+        ctx.shadowBlur = 7;
         ctx.stroke();
         ctx.restore();
       }
@@ -1098,7 +1141,9 @@
         const y = particle.y * height;
         ctx.beginPath();
         ctx.arc(x, y, particle.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(214, 238, 255, 0.38)';
+        ctx.fillStyle = particle.r > 1
+          ? 'rgba(239, 142, 194, 0.34)'
+          : 'rgba(120, 190, 224, 0.38)';
         ctx.fill();
       });
 
