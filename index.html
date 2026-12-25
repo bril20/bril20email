@@ -45,6 +45,50 @@
     pointer-events: none;
   }
 
+  .fracture-field {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .fracture {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(72vw, 760px);
+    height: 1px;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(116, 181, 230, .08) 12%,
+      rgba(255, 255, 255, .9) 31%,
+      rgba(164, 128, 211, .22) 49%,
+      rgba(255, 255, 255, .72) 68%,
+      rgba(120, 190, 232, .14) 84%,
+      transparent 100%);
+    box-shadow: 0 0 14px rgba(255, 255, 255, .72);
+  }
+
+  .f1 { transform: translate(-50%, -50%) rotate(-31deg) scaleX(.9); }
+  .f2 { transform: translate(-50%, 38px) rotate(24deg) scaleX(.72); opacity: .72; }
+  .f3 { transform: translate(-82%, -82px) rotate(8deg) scaleX(.48); opacity: .55; }
+  .f4 { transform: translate(-8%, 118px) rotate(-9deg) scaleX(.38); opacity: .42; }
+
+  .fracture::before,
+  .fracture::after {
+    position: absolute;
+    content: "";
+    top: -18px;
+    width: 1px;
+    height: 36px;
+    background: linear-gradient(transparent, rgba(255,255,255,.78), transparent);
+  }
+
+  .fracture::before { left: 31%; }
+  .fracture::after { left: 68%; opacity: .65; }
+
   /* ===== 水晶背景 ===== */
   .backdrop {
     position: fixed;
@@ -671,6 +715,12 @@
 <body>
 
 <canvas id="xray-canvas" aria-hidden="true"></canvas>
+<div class="fracture-field" aria-hidden="true">
+  <span class="fracture f1"></span>
+  <span class="fracture f2"></span>
+  <span class="fracture f3"></span>
+  <span class="fracture f4"></span>
+</div>
 
 <div class="backdrop" aria-hidden="true">
   <div class="caustic"></div>
@@ -957,55 +1007,88 @@
       if (window.__threeXrayReady) return;
       ctx.clearRect(0, 0, width, height);
       ctx.save();
-      ctx.translate(width * 0.5 + pointerX * 16, height * 0.5 + pointerY * 10);
-      ctx.rotate(time * 0.00005);
+      ctx.translate(width * 0.5 + pointerX * 28, height * 0.5 + pointerY * 18);
+      ctx.rotate(time * 0.000035);
 
       const base = Math.min(width, height);
-      const radius = Math.max(92, Math.min(190, base * 0.18));
-      ctx.lineWidth = 0.7;
+      const radius = Math.max(110, Math.min(230, base * 0.22));
+      ctx.lineWidth = 0.75;
 
-      for (let i = 0; i < 5; i++) {
+      const cuts = [
+        [-31, 0.88, 18, -14],
+        [24, 0.72, -28, 38],
+        [8, 0.54, 84, -82],
+        [-9, 0.46, -52, 118]
+      ];
+
+      cuts.forEach(([angle, scale, x, y], i) => {
+        ctx.beginPath();
+        ctx.save();
+        ctx.translate(x * (pointerX * 0.22 + 1), y * (pointerY * 0.16 + 1));
+        ctx.rotate(angle * Math.PI / 180);
+        ctx.moveTo(-radius * scale, 0);
+        ctx.lineTo(radius * scale, 0);
+        ctx.strokeStyle = i % 2
+          ? 'rgba(255, 255, 255, 0.52)'
+          : 'rgba(143, 203, 239, 0.38)';
+        ctx.shadowColor = i % 2 ? 'rgba(197, 170, 229, .5)' : 'rgba(155, 213, 248, .62)';
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      for (let i = 0; i < 7; i++) {
+        ctx.save();
+        ctx.translate(pointerX * (i - 3) * 5, pointerY * (i - 3) * 4);
+        ctx.rotate((i - 3) * 0.31 + time * 0.000018);
         ctx.beginPath();
         ctx.ellipse(
           0,
           0,
-          radius * (0.68 + i * 0.13),
-          radius * (0.24 + i * 0.045),
-          i * 0.42,
-          0,
-          Math.PI * 2
+          radius * (0.42 + i * 0.105),
+          radius * (0.13 + i * 0.035),
+          i * 0.18,
+          i * 0.35,
+          Math.PI * (1.28 + (i % 3) * 0.22)
         );
         ctx.strokeStyle = i % 2
-          ? 'rgba(193, 166, 225, 0.10)'
-          : 'rgba(138, 198, 232, 0.12)';
+          ? 'rgba(193, 166, 225, 0.19)'
+          : 'rgba(138, 198, 232, 0.21)';
         ctx.stroke();
+        ctx.restore();
       }
 
+      ctx.setLineDash([2, 8]);
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.58, 0, Math.PI * 2);
-      ctx.setLineDash([3, 9]);
-      ctx.strokeStyle = 'rgba(180, 220, 245, 0.17)';
+      ctx.arc(0, 0, radius * 0.62, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(180, 220, 245, 0.24)';
       ctx.stroke();
       ctx.setLineDash([]);
 
-      for (let i = 0; i < 12; i++) {
-        const angle = i / 12 * Math.PI * 2;
+      for (let i = 0; i < 18; i++) {
+        const angle = i / 18 * Math.PI * 2;
+        const gap = i % 3 === 0 ? 0.18 : 0;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(angle) * radius * 0.58, Math.sin(angle) * radius * 0.58);
-        ctx.lineTo(Math.cos(angle) * radius * 1.18, Math.sin(angle) * radius * 1.18);
-        ctx.strokeStyle = 'rgba(191, 224, 246, 0.07)';
+        ctx.moveTo(Math.cos(angle) * radius * (0.58 + gap), Math.sin(angle) * radius * (0.58 + gap));
+        ctx.lineTo(Math.cos(angle) * radius * 1.48, Math.sin(angle) * radius * 1.48);
+        ctx.strokeStyle = i % 4 === 0
+          ? 'rgba(255, 255, 255, 0.16)'
+          : 'rgba(191, 224, 246, 0.09)';
         ctx.stroke();
       }
 
-      const scanY = Math.sin(time * 0.0007) * radius * 0.9;
+      ctx.save();
+      ctx.rotate(-0.54);
+      const scanY = Math.sin(time * 0.00062) * radius * 1.05;
       ctx.beginPath();
-      ctx.moveTo(-radius * 1.3, scanY);
-      ctx.lineTo(radius * 1.3, scanY);
-      ctx.strokeStyle = 'rgba(136, 205, 247, 0.20)';
-      ctx.lineWidth = 1;
-      ctx.shadowColor = 'rgba(158, 219, 255, 0.55)';
-      ctx.shadowBlur = 8;
+      ctx.moveTo(-radius * 1.7, scanY);
+      ctx.lineTo(radius * 1.7, scanY);
+      ctx.strokeStyle = 'rgba(136, 205, 247, 0.28)';
+      ctx.lineWidth = 1.2;
+      ctx.shadowColor = 'rgba(158, 219, 255, 0.75)';
+      ctx.shadowBlur = 14;
       ctx.stroke();
+      ctx.restore();
       ctx.restore();
 
       particles.forEach((particle) => {
