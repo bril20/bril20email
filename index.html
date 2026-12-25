@@ -141,6 +141,20 @@
       linear-gradient(145deg, #f7edf7 0%, #dfeafd 42%, #eeeaf8 68%, #f6eadc 100%);
   }
 
+  .backdrop::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    opacity: .14;
+    background:
+      repeating-linear-gradient(128deg,
+        rgba(255,255,255,.24) 0,
+        rgba(255,255,255,.24) 1px,
+        transparent 1px,
+        transparent 5px);
+    mix-blend-mode: soft-light;
+  }
+
   /* 折射光锥 */
   .caustic {
     position: absolute;
@@ -255,6 +269,7 @@
     place-items: center;
     width: 100%;
     padding: 24px;
+    filter: drop-shadow(0 10px 24px rgba(84, 104, 144, .035));
   }
 
   .halo {
@@ -331,18 +346,25 @@
     overflow: hidden;
     isolation: isolate;
     will-change: width, height;
+    transform: translateZ(0);
     transition:
       width .72s var(--ease),
       height .72s var(--ease),
       padding .72s var(--ease),
-      box-shadow .6s var(--ease);
+      box-shadow .6s var(--ease),
+      transform .6s var(--ease);
     animation: rise .8s var(--ease) both;
+  }
+
+  .dock:not(.is-open):hover {
+    transform: translateY(-3px) scale(1.025);
   }
 
   .dock.is-open {
     width: var(--w-open);
     height: var(--h-open);
     padding: 0 12px 0 22px;
+    border-radius: 36px;
     box-shadow:
       0 0 0 1px rgba(120, 138, 168, .07),
       0 36px 84px rgba(78, 96, 130, .2),
@@ -1153,9 +1175,7 @@
     requestAnimationFrame(draw);
   })();
 </script>
-<script type="module">
-  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
-  window.__threeXrayReady = true;
+<script type="text/plain" id="three-fallback-disabled">
 
   const canvas = document.getElementById('xray-canvas');
   const stage = document.getElementById('stage');
