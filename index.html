@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f8fd">
+<link rel="icon" href="data:,">
 <title>◌</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -33,6 +34,15 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  #xray-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
   /* ===== 水晶背景 ===== */
@@ -159,7 +169,7 @@
   /* ===== 舞台 ===== */
   .stage {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: grid;
     place-items: center;
     width: 100%;
@@ -660,6 +670,8 @@
 </head>
 <body>
 
+<canvas id="xray-canvas" aria-hidden="true"></canvas>
+
 <div class="backdrop" aria-hidden="true">
   <div class="caustic"></div>
   <span class="shard s1"></span>
@@ -907,6 +919,287 @@
   });
 
   setMode('anonymous');
+</script>
+<script>
+  (() => {
+    const canvas = document.getElementById('xray-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    const particles = Array.from({ length: 90 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.35 + Math.random() * 1.1,
+      speed: 0.00008 + Math.random() * 0.00016
+    }));
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointermove', (event) => {
+      pointerX = event.clientX / width - 0.5;
+      pointerY = event.clientY / height - 0.5;
+    }, { passive: true });
+    resize();
+
+    function draw(time) {
+      if (window.__threeXrayReady) return;
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.translate(width * 0.5 + pointerX * 16, height * 0.5 + pointerY * 10);
+      ctx.rotate(time * 0.00005);
+
+      const base = Math.min(width, height);
+      const radius = Math.max(92, Math.min(190, base * 0.18));
+      ctx.lineWidth = 0.7;
+
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.ellipse(
+          0,
+          0,
+          radius * (0.68 + i * 0.13),
+          radius * (0.24 + i * 0.045),
+          i * 0.42,
+          0,
+          Math.PI * 2
+        );
+        ctx.strokeStyle = i % 2
+          ? 'rgba(193, 166, 225, 0.10)'
+          : 'rgba(138, 198, 232, 0.12)';
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.58, 0, Math.PI * 2);
+      ctx.setLineDash([3, 9]);
+      ctx.strokeStyle = 'rgba(180, 220, 245, 0.17)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = 0; i < 12; i++) {
+        const angle = i / 12 * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(angle) * radius * 0.58, Math.sin(angle) * radius * 0.58);
+        ctx.lineTo(Math.cos(angle) * radius * 1.18, Math.sin(angle) * radius * 1.18);
+        ctx.strokeStyle = 'rgba(191, 224, 246, 0.07)';
+        ctx.stroke();
+      }
+
+      const scanY = Math.sin(time * 0.0007) * radius * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-radius * 1.3, scanY);
+      ctx.lineTo(radius * 1.3, scanY);
+      ctx.strokeStyle = 'rgba(136, 205, 247, 0.20)';
+      ctx.lineWidth = 1;
+      ctx.shadowColor = 'rgba(158, 219, 255, 0.55)';
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.restore();
+
+      particles.forEach((particle) => {
+        particle.y -= particle.speed;
+        if (particle.y < 0) particle.y = 1;
+        const x = particle.x * width;
+        const y = particle.y * height;
+        ctx.beginPath();
+        ctx.arc(x, y, particle.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(214, 238, 255, 0.38)';
+        ctx.fill();
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  })();
+</script>
+<script type="module">
+  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+  window.__threeXrayReady = true;
+
+  const canvas = document.getElementById('xray-canvas');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+  camera.position.set(0, 0.15, 8);
+
+  const xray = new THREE.Group();
+  scene.add(xray);
+
+  const shell = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.55, 2),
+    new THREE.MeshBasicMaterial({
+      color: 0x92c8ef,
+      transparent: true,
+      opacity: 0.055,
+      wireframe: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  xray.add(shell);
+
+  const inner = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.08, 1),
+    new THREE.MeshBasicMaterial({
+      color: 0xd5b9ff,
+      transparent: true,
+      opacity: 0.07,
+      wireframe: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  xray.add(inner);
+
+  const ringMaterial = new THREE.MeshBasicMaterial({
+    color: 0xbbe0f4,
+    transparent: true,
+    opacity: 0.16,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+
+  [1.95, 2.38, 2.82].forEach((radius, i) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.006, 4, 96), ringMaterial.clone());
+    ring.rotation.x = Math.PI * (0.42 + i * 0.06);
+    ring.rotation.z = i * 0.42;
+    ring.userData.speed = (i % 2 ? -1 : 1) * (0.00018 + i * 0.00008);
+    ring.material.opacity = 0.13 - i * 0.025;
+    xray.add(ring);
+  });
+
+  const verticalGeometry = new THREE.BufferGeometry();
+  const verticalPositions = [];
+  for (let i = 0; i < 18; i++) {
+    const angle = (i / 18) * Math.PI * 2;
+    const radius = 2.1 + (i % 4) * 0.12;
+    verticalPositions.push(
+      Math.cos(angle) * radius, -3.2, Math.sin(angle) * radius,
+      Math.cos(angle) * radius, 3.2, Math.sin(angle) * radius
+    );
+  }
+  verticalGeometry.setAttribute('position', new THREE.Float32BufferAttribute(verticalPositions, 3));
+  const vertical = new THREE.LineSegments(
+    verticalGeometry,
+    new THREE.LineBasicMaterial({ color: 0xbedfff, transparent: true, opacity: 0.025, depthWrite: false })
+  );
+  xray.add(vertical);
+
+  const particleCount = 520;
+  const particlePositions = new Float32Array(particleCount * 3);
+  const particleSpeeds = new Float32Array(particleCount);
+  for (let i = 0; i < particleCount; i++) {
+    const r = 2.2 + Math.random() * 5.2;
+    const angle = Math.random() * Math.PI * 2;
+    particlePositions[i * 3] = Math.cos(angle) * r;
+    particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 7.5;
+    particlePositions[i * 3 + 2] = Math.sin(angle) * r - 1.2;
+    particleSpeeds[i] = 0.003 + Math.random() * 0.009;
+  }
+  const particleGeometry = new THREE.BufferGeometry();
+  particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+  const particles = new THREE.Points(
+    particleGeometry,
+    new THREE.PointsMaterial({
+      color: 0xd9efff,
+      size: 0.018,
+      transparent: true,
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  scene.add(particles);
+
+  const scanner = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 0.012),
+    new THREE.MeshBasicMaterial({
+      color: 0x83cfff,
+      transparent: true,
+      opacity: 0.16,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    })
+  );
+  scanner.position.z = 1.1;
+  scene.add(scanner);
+
+  const clock = new THREE.Clock();
+  let pointerX = 0;
+  let pointerY = 0;
+
+  window.addEventListener('pointermove', (event) => {
+    pointerX = (event.clientX / window.innerWidth - 0.5) * 2;
+    pointerY = (event.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  function resize() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  function animate() {
+    const elapsed = clock.getElapsedTime();
+    const open = stage.classList.contains('is-open');
+
+    xray.position.y += ((open ? -0.05 : 0) - xray.position.y) * 0.018;
+    xray.rotation.y += (pointerX * 0.09 - xray.rotation.y) * 0.025;
+    xray.rotation.x += (-pointerY * 0.055 - xray.rotation.x) * 0.025;
+    shell.rotation.y = elapsed * 0.075;
+    shell.rotation.z = elapsed * 0.025;
+    inner.rotation.y = elapsed * -0.11;
+    inner.rotation.x = elapsed * 0.04;
+    vertical.rotation.y = elapsed * -0.018;
+
+    xray.children.forEach((child) => {
+      if (child.geometry && child.geometry.type === 'TorusGeometry') {
+        child.rotation.z += child.userData.speed;
+      }
+    });
+
+    scanner.position.y = Math.sin(elapsed * 0.72) * 2.18;
+    scanner.material.opacity = open ? 0.27 : 0.12;
+
+    const positions = particleGeometry.attributes.position.array;
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3 + 1] -= particleSpeeds[i];
+      if (positions[i * 3 + 1] < -3.8) positions[i * 3 + 1] = 3.8;
+    }
+    particleGeometry.attributes.position.needsUpdate = true;
+    particles.rotation.y = elapsed * 0.012;
+
+    shell.material.opacity = open ? 0.095 : 0.052;
+    inner.material.opacity = open ? 0.11 : 0.068;
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+
+  animate();
 </script>
 </body>
 </html>
