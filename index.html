@@ -1053,6 +1053,113 @@
     to { transform: rotate(360deg); }
   }
 
+  .clock {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(520px, 68vw);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: .72;
+  }
+
+  .clock-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(91, 126, 158, .11);
+    background:
+      radial-gradient(circle, transparent 0 61%, rgba(255,255,255,.18) 61.2% 61.5%, transparent 62%),
+      radial-gradient(circle, rgba(255,255,255,.12), transparent 66%);
+  }
+
+  .clock-face::before {
+    position: absolute;
+    inset: 13%;
+    content: "";
+    border: 1px solid rgba(91,126,158,.07);
+    border-radius: 50%;
+  }
+
+  .clock-face::after {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    content: "";
+    border-radius: 50%;
+    background: rgba(69,94,119,.32);
+    transform: translate(-50%, -50%);
+  }
+
+  .clock-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1px;
+    height: 48%;
+    transform-origin: 50% 0;
+  }
+
+  .clock-mark::before {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 1px;
+    height: 8px;
+    content: "";
+    background: rgba(80,115,145,.24);
+  }
+
+  .clock-mark.major::before {
+    height: 14px;
+    background: rgba(80,115,145,.32);
+  }
+
+  .clock-hand {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1px;
+    transform-origin: 50% 100%;
+  }
+
+  .clock-hour {
+    height: 19%;
+    margin-left: -.5px;
+    margin-top: -19%;
+    background: linear-gradient(to top, rgba(60,86,112,.42), rgba(60,86,112,.04));
+  }
+
+  .clock-minute {
+    height: 29%;
+    margin-left: -.5px;
+    margin-top: -29%;
+    background: linear-gradient(to top, rgba(79,112,143,.34), rgba(79,112,143,.04));
+  }
+
+  .clock-second {
+    width: 1px;
+    height: 34%;
+    margin-left: -.5px;
+    margin-top: -34%;
+    background: rgba(118,169,198,.46);
+  }
+
+  .clock-second::after {
+    position: absolute;
+    left: -2px;
+    bottom: -5px;
+    width: 5px;
+    height: 5px;
+    content: "";
+    border: 1px solid rgba(118,169,198,.38);
+    border-radius: 50%;
+  }
+
   body {
     background:
       radial-gradient(circle at 50% 46%, rgba(255,255,255,.96) 0 8%, rgba(246,249,253,.92) 38%, transparent 62%),
@@ -1131,6 +1238,12 @@
 <body>
 
 <div class="tech-grid" aria-hidden="true">
+  <div class="clock" aria-hidden="true">
+    <span class="clock-face"></span>
+    <span class="clock-hour clock-hand"></span>
+    <span class="clock-minute clock-hand"></span>
+    <span class="clock-second clock-hand"></span>
+  </div>
   <span class="tech-orbit"></span>
   <span class="tech-axis"></span>
   <span class="tech-axis a2"></span>
@@ -1422,6 +1535,37 @@
   });
 
   setMode('anonymous');
+
+  (() => {
+    const clock = document.querySelector('.clock');
+    if (!clock) return;
+
+    const face = clock.querySelector('.clock-face');
+    for (let i = 0; i < 60; i++) {
+      const mark = document.createElement('span');
+      mark.className = 'clock-mark' + (i % 5 === 0 ? ' major' : '');
+      mark.style.transform = `translate(-50%, 0) rotate(${i * 6}deg)`;
+      face.appendChild(mark);
+    }
+
+    const hour = clock.querySelector('.clock-hour');
+    const minute = clock.querySelector('.clock-minute');
+    const second = clock.querySelector('.clock-second');
+
+    function updateClock() {
+      const now = new Date();
+      const milliseconds = now.getMilliseconds();
+      const seconds = now.getSeconds() + milliseconds / 1000;
+      const minutes = now.getMinutes() + seconds / 60;
+      const hours = (now.getHours() % 12) + minutes / 60;
+      if (hour) hour.style.transform = `rotate(${hours * 30}deg)`;
+      if (minute) minute.style.transform = `rotate(${minutes * 6}deg)`;
+      if (second) second.style.transform = `rotate(${seconds * 6}deg)`;
+      requestAnimationFrame(updateClock);
+    }
+
+    updateClock();
+  })();
 </script>
 <script>
   (() => {
