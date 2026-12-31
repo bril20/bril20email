@@ -888,6 +888,81 @@
       transition-duration: .01ms !important;
     }
   }
+
+  /* 简约居中：收敛视觉重心，保留原有交互与玻璃质感 */
+  body {
+    background:
+      radial-gradient(circle at 50% 46%, rgba(255,255,255,.96) 0 8%, rgba(246,249,253,.92) 38%, transparent 62%),
+      linear-gradient(145deg, #f8fafc 0%, #edf3f8 55%, #f5f7fb 100%);
+  }
+
+  #xray-canvas,
+  .comic-wash,
+  .fracture-field,
+  .portal,
+  .aura,
+  .halo {
+    display: none;
+  }
+
+  .backdrop {
+    background:
+      radial-gradient(64% 52% at 50% 46%, rgba(255,255,255,.9), rgba(255,255,255,0) 72%),
+      linear-gradient(145deg, #f8fafc 0%, #edf3f8 100%);
+  }
+
+  .backdrop::after,
+  .caustic,
+  .shard,
+  .streak,
+  .prism {
+    display: none;
+  }
+
+  .vignette {
+    background: radial-gradient(70% 60% at 50% 50%, transparent 48%, rgba(130,150,175,.08) 100%);
+  }
+
+  .veil {
+    background: radial-gradient(58% 44% at 50% 50%, rgba(255,255,255,.42), transparent 74%);
+  }
+
+  .stage {
+    min-height: 100svh;
+    filter: none;
+  }
+
+  .dock {
+    width: 104px;
+    height: 104px;
+    background: linear-gradient(145deg, rgba(255,255,255,.82), rgba(248,251,254,.5));
+    box-shadow:
+      0 18px 44px rgba(84,103,130,.12),
+      0 4px 12px rgba(84,103,130,.06),
+      inset 0 1px 1px rgba(255,255,255,.98),
+      inset 0 0 24px rgba(255,255,255,.48);
+  }
+
+  .dock.is-open {
+    border-radius: 28px;
+    box-shadow:
+      0 22px 56px rgba(84,103,130,.16),
+      0 6px 16px rgba(84,103,130,.07),
+      inset 0 1px 1px rgba(255,255,255,.98),
+      inset 0 0 24px rgba(255,255,255,.48);
+  }
+
+  .dock:not(.is-open):hover {
+    transform: translateY(-2px);
+  }
+
+  .subbar {
+    background: rgba(248,251,254,.86);
+  }
+
+  .ripple {
+    border-color: rgba(255,255,255,.72);
+  }
 </style>
 </head>
 <body>
