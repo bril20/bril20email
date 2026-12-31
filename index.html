@@ -890,6 +890,98 @@
   }
 
   /* 简约居中：收敛视觉重心，保留原有交互与玻璃质感 */
+  .tech-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .tech-grid::before {
+    position: absolute;
+    left: 50%;
+    bottom: -34%;
+    width: 140vmax;
+    height: 96vmin;
+    content: "";
+    transform: translateX(-50%) perspective(700px) rotateX(58deg);
+    transform-origin: 50% 100%;
+    background-image:
+      linear-gradient(rgba(92, 137, 176, .09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(92, 137, 176, .09) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to top, rgba(0,0,0,.8), transparent 72%);
+  }
+
+  .tech-grid::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background:
+      radial-gradient(circle at 50% 50%, transparent 0 20%, rgba(245,249,252,.12) 46%, rgba(224,235,244,.42) 100%),
+      linear-gradient(115deg, transparent 28%, rgba(126,183,221,.08) 43%, transparent 58%);
+  }
+
+  .tech-orbit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 520px;
+    height: 520px;
+    margin: -260px 0 0 -260px;
+    border: 1px solid rgba(99, 145, 184, .08);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 54px rgba(255,255,255,.025),
+      0 0 0 55px rgba(99,145,184,.035),
+      0 0 0 118px rgba(255,255,255,.018),
+      0 0 0 119px rgba(99,145,184,.025);
+  }
+
+  .tech-orbit::before,
+  .tech-orbit::after {
+    position: absolute;
+    content: "";
+    border-radius: 50%;
+  }
+
+  .tech-orbit::before {
+    inset: 19%;
+    border: 1px dashed rgba(99,145,184,.12);
+    animation: tech-spin 42s linear infinite;
+  }
+
+  .tech-orbit::after {
+    width: 5px;
+    height: 5px;
+    left: 50%;
+    top: -3px;
+    background: #77aaca;
+    box-shadow:
+      0 0 14px rgba(119,170,202,.8),
+      520px 260px 0 rgba(174,154,210,.55);
+  }
+
+  .tech-axis {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(720px, 86vw);
+    height: 1px;
+    transform: translate(-50%, -50%) rotate(-16deg);
+    background: linear-gradient(90deg, transparent, rgba(92,142,180,.1) 18%, rgba(255,255,255,.8) 50%, rgba(92,142,180,.1) 82%, transparent);
+  }
+
+  .tech-axis.a2 {
+    transform: translate(-50%, -50%) rotate(34deg);
+    opacity: .45;
+  }
+
+  @keyframes tech-spin {
+    to { transform: rotate(360deg); }
+  }
+
   body {
     background:
       radial-gradient(circle at 50% 46%, rgba(255,255,255,.96) 0 8%, rgba(246,249,253,.92) 38%, transparent 62%),
@@ -967,6 +1059,11 @@
 </head>
 <body>
 
+<div class="tech-grid" aria-hidden="true">
+  <span class="tech-orbit"></span>
+  <span class="tech-axis"></span>
+  <span class="tech-axis a2"></span>
+</div>
 <canvas id="xray-canvas" aria-hidden="true"></canvas>
 <div class="comic-wash" aria-hidden="true"></div>
 <div class="fracture-field" aria-hidden="true">
