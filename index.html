@@ -978,6 +978,77 @@
     opacity: .45;
   }
 
+  .tech-grid {
+    --tech-x: 0px;
+    --tech-y: 0px;
+  }
+
+  .tech-grid .tech-orbit,
+  .tech-grid .tech-axis {
+    transition: transform .8s cubic-bezier(.22,.82,.2,1), opacity .4s;
+  }
+
+  .tech-grid .tech-orbit {
+    transform: translate(var(--tech-x), var(--tech-y));
+  }
+
+  .tech-grid .tech-axis {
+    transform:
+      translate(calc(-50% + var(--tech-x)), calc(-50% + var(--tech-y)))
+      rotate(-16deg);
+  }
+
+  .tech-grid .tech-axis.a2 {
+    transform:
+      translate(calc(-50% - var(--tech-x)), calc(-50% - var(--tech-y)))
+      rotate(34deg);
+  }
+
+  .tech-pulse {
+    position: absolute;
+    z-index: 2;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border: 1px solid rgba(95, 150, 190, .46);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: tech-pulse .9s ease-out forwards;
+  }
+
+  .tech-pulse::before,
+  .tech-pulse::after {
+    position: absolute;
+    content: "";
+    left: 50%;
+    top: 50%;
+  }
+
+  .tech-pulse::before {
+    width: 30px;
+    height: 1px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent);
+  }
+
+  .tech-pulse::after {
+    width: 1px;
+    height: 30px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(transparent, rgba(255,255,255,.9), transparent);
+  }
+
+  @keyframes tech-pulse {
+    0% {
+      opacity: .8;
+      transform: scale(.25) rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(7) rotate(18deg);
+    }
+  }
+
   @keyframes tech-spin {
     to { transform: rotate(360deg); }
   }
@@ -1185,6 +1256,7 @@
   const subbar = document.getElementById('subbar');
   const ripple = document.getElementById('ripple');
   const modeButtons = [...document.querySelectorAll('.mode-btn')];
+  const techGrid = document.querySelector('.tech-grid');
 
   const ANONYMOUS_MAIL = 'liubeichen2024@outlook.com';
   let isOpen = false;
@@ -1265,6 +1337,24 @@
     if (!isOpen) return;
     if (dock.contains(e.target) || subbar.contains(e.target)) return;
     closeDock();
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!techGrid) return;
+    const px = (e.clientX / window.innerWidth - .5) * 18;
+    const py = (e.clientY / window.innerHeight - .5) * 18;
+    techGrid.style.setProperty('--tech-x', px.toFixed(1) + 'px');
+    techGrid.style.setProperty('--tech-y', py.toFixed(1) + 'px');
+  }, { passive: true });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (!techGrid || dock.contains(e.target) || subbar.contains(e.target)) return;
+    const pulse = document.createElement('span');
+    pulse.className = 'tech-pulse';
+    pulse.style.left = e.clientX + 'px';
+    pulse.style.top = e.clientY + 'px';
+    techGrid.appendChild(pulse);
+    setTimeout(() => pulse.remove(), 950);
   });
 
   document.addEventListener('keydown', (e) => {
